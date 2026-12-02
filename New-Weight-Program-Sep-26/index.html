@@ -285,7 +285,8 @@
 
     <div class="card" id="skiComplexPanel">
       <h2>Log a Ski Complex</h2>
-      <p class="muted" style="margin-top:0">20kg bar unless noted. Log weight and reps for each round.</p>
+      <p class="muted" style="margin-top:0"><b>One round — 10 step-ups (5 each leg) after every move.</b> 20kg bar. Log weight and reps for each round.</p>
+      <div class="slot-note" style="margin:0 0 8px">Knee rule: If knee goes above 2/10 on lunges or step-ups, swap lunges to Barbell Glute Bridge ×12 and cut step-ups to 5 (alternating legs) for that session.</div>
       <div class="row2">
         <div><label>Date</label><input type="date" id="skiCxDate"></div>
         <div>
@@ -295,7 +296,7 @@
           </select>
         </div>
       </div>
-      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Swapped reverse lunge for Barbell Glute Bridge ×12</label>
+      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Knee rule used: glute bridge ×12 instead of lunges, step-ups cut to 5</label>
       <div id="skiCxRoundInputs"></div>
 
       <div class="slot-block">
@@ -914,14 +915,13 @@
     {n:3, from:"2026-12-21", to:"2026-12-23", label:"Week 3 (21–23 Dec)"}
   ];
   var SKI_CX = [
-    {key:"rdl",   name:"Romanian Deadlift", reps:"10"},
-    {key:"row",   name:"Bent-over Row", reps:"10"},
-    {key:"ohp",   name:"Overhead Press", reps:"8"},
-    {key:"lunge", name:"Reverse Lunge (bar on back)", reps:"8 each leg", note:"If knee goes above 2/10, swap to Barbell Glute Bridge ×12."},
-    {key:"push",  name:"Press-ups", reps:"6–8", bodyweight:true},
-    {key:"curl",  name:"Barbell Curl", reps:"10"},
-    {key:"tri",   name:"Lying Barbell Triceps Extension", reps:"10"},
-    {key:"lat",   name:"Dumbbell Lateral Raise", reps:"12", weight:5}
+    {key:"row",   name:"Bent-over Row", reps:"8"},
+    {key:"hp",    name:"High Pull", reps:"6"},
+    {key:"cp",    name:"Clean and Press", reps:"6"},
+    {key:"lunge", name:"Reverse Lunge (bar in front rack)", reps:"6 each leg", note:"Replaces Front Squat."},
+    {key:"sp",    name:"Shoulder Press", reps:"6"},
+    {key:"rdl",   name:"Romanian Deadlift", reps:"8"},
+    {key:"push",  name:"Push-ups (bar down)", reps:"6–8", bodyweight:true}
   ];
   var SKI_STRETCH = [
     {key:"couch", name:"Couch stretch (hip flexors)"},
@@ -993,7 +993,7 @@
       var reps = m.key === "lunge" && swapped ? "12" : m.reps;
       var wDefault = m.weight ? m.weight + "kg" : (m.bodyweight ? "" : "20kg");
       html += '<div class="slot-block"><div class="ex-name">' + name + ' × ' + reps + '</div>' +
-        '<div class="ex-target">' + (m.bodyweight ? "Bodyweight" : (m.weight ? m.weight + "kg dumbbells" : "20kg bar unless noted")) + '</div>' +
+        '<div class="ex-target">' + (m.bodyweight ? "Bodyweight" : "20kg bar") + '</div>' +
         (m.note && !swapped ? '<div class="slot-note" style="margin:-2px 0 8px">' + m.note + '</div>' : '');
       for(var r=1; r<=n; r++){
         var prev = last && last.rounds && last.rounds[m.key] ? last.rounds[m.key][r-1] : null;
@@ -1119,7 +1119,7 @@
     if(ws.length) p.push("wall sit " + ws.map(function(s){ return s + "s"; }).join("/"));
     if(isNum(k.shoulderPain)) p.push("shoulder " + k.shoulderPain + "/10");
     if(isNum(k.kneePain)) p.push("knee " + k.kneePain + "/10");
-    if(k.lungeSwap) p.push("glute bridge swap");
+    if(k.lungeSwap) p.push("knee rule: glute bridge, 5 step-ups");
     if(k.notes) p.push(k.notes);
     return p.join(" · ");
   }
