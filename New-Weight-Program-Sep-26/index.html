@@ -285,19 +285,10 @@
 
     <div class="card" id="skiComplexPanel">
       <h2>Log a Ski Complex</h2>
-      <p class="muted" style="margin-top:0"><b>One round — 10 step-ups (5 each leg) after every move.</b> 20kg bar. Log weight and reps for each round.</p>
+      <p class="muted" style="margin-top:0"><b>One round — 10 step-ups (5 each leg) after every move.</b> 20kg bar.</p>
       <div class="slot-note" style="margin:0 0 8px">Knee rule: If knee goes above 2/10 on lunges or step-ups, swap lunges to Barbell Glute Bridge ×12 and cut step-ups to 5 (alternating legs) for that session.</div>
-      <div class="row2">
-        <div><label>Date</label><input type="date" id="skiCxDate"></div>
-        <div>
-          <label>Rounds completed</label>
-          <select id="skiCxRounds">
-            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
-          </select>
-        </div>
-      </div>
-      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Knee rule used: glute bridge ×12 instead of lunges, step-ups cut to 5</label>
       <div id="skiCxRoundInputs"></div>
+      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Knee rule used: glute bridge ×12 instead of lunges, step-ups cut to 5</label>
 
       <div class="slot-block">
         <div class="ex-name">Ski Block — once, after the final round</div>
@@ -311,9 +302,20 @@
       </div>
 
       <div class="row2">
-        <div><label>Rest (mins)</label><input type="number" step="0.5" id="skiCxRest"></div>
-        <div><label>Total time (mins)</label><input type="number" id="skiCxTime" placeholder="30"></div>
+        <div><label>Date</label><input type="date" id="skiCxDate"></div>
+        <div><label>Bar weight (kg)</label><input type="number" step="2.5" inputmode="decimal" id="skiCxWeight" value="20"></div>
       </div>
+      <div class="row2">
+        <div>
+          <label>Rounds completed</label>
+          <select id="skiCxRounds">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+          </select>
+        </div>
+        <div><label>Rest (mins)</label><input type="number" step="0.5" id="skiCxRest"></div>
+      </div>
+      <label>Total time (mins)</label>
+      <input type="number" id="skiCxTime" placeholder="30">
       <div class="row2">
         <div><label>Shoulder pain (0–10)</label><input type="number" min="0" max="10" inputmode="numeric" id="skiCxShoulder" placeholder="0–10"></div>
         <div><label>Knee pain (0–10)</label><input type="number" min="0" max="10" inputmode="numeric" id="skiCxKnee" placeholder="0–10"></div>
@@ -918,7 +920,7 @@
     {key:"row",   name:"Bent-over Row", reps:"8"},
     {key:"hp",    name:"High Pull", reps:"6"},
     {key:"cp",    name:"Clean and Press", reps:"6"},
-    {key:"lunge", name:"Reverse Lunge (bar in front rack)", reps:"6 each leg", note:"Replaces Front Squat."},
+    {key:"lunge", name:"Reverse Lunge (bar on back)", reps:"6 each leg"},
     {key:"sp",    name:"Shoulder Press", reps:"6"},
     {key:"rdl",   name:"Romanian Deadlift", reps:"8"},
     {key:"push",  name:"Push-ups (bar down)", reps:"6–8", bodyweight:true}
@@ -972,7 +974,7 @@
     document.getElementById("skiTodayPlan").textContent = planTxt;
     var tg = skiTargets(refWeek);
     var html = "<div>Ski Complex: " + tg.rounds + " rounds · " + tg.rest + " min rest</div>" +
-      "<div>Wall sit: " + tg.wallSets + " × " + tg.wallSecs + "s · Side plank 30s each side · Band walk 10 steps each way</div>" +
+      "<div>Wall sit: 1 × " + tg.wallSecs + "s · Side plank 30s each side · Band walk 10 steps each way</div>" +
       (refWeek === 0 ? "<div>Sessions this week: Ski Complex Thu 3 and Sat 5 Dec · Stretch &amp; Balance Fri 4 Dec</div>"
                      : "<div>Sessions: " + tg.cx + " Ski Complex · " + tg.st + " Stretch &amp; Balance</div>");
     if(refWeek === 2) html += '<div style="margin-top:4px"><b>Add 2.5kg each side if all Week 1 reps were clean.</b></div>';
@@ -984,38 +986,18 @@
   }
 
   function renderSkiCxInputs(){
-    var n = parseInt(document.getElementById("skiCxRounds").value, 10);
-    var last = skiLastComplex();
     var swapped = document.getElementById("skiLungeSwap").checked;
-    var html = "";
-    SKI_CX.forEach(function(m){
+    var rows = SKI_CX.map(function(m, i){
       var name = m.key === "lunge" && swapped ? "Barbell Glute Bridge" : m.name;
       var reps = m.key === "lunge" && swapped ? "12" : m.reps;
-      var wDefault = m.weight ? m.weight + "kg" : (m.bodyweight ? "" : "20kg");
-      html += '<div class="slot-block"><div class="ex-name">' + name + ' × ' + reps + '</div>' +
-        '<div class="ex-target">' + (m.bodyweight ? "Bodyweight" : "20kg bar") + '</div>' +
-        (m.note && !swapped ? '<div class="slot-note" style="margin:-2px 0 8px">' + m.note + '</div>' : '');
-      for(var r=1; r<=n; r++){
-        var prev = last && last.rounds && last.rounds[m.key] ? last.rounds[m.key][r-1] : null;
-        var wPh = prev && isNum(prev.weight) ? "last " + prev.weight + "kg" : wDefault;
-        var rPh = prev && isNum(prev.reps) ? "last " + prev.reps : "reps";
-        if(m.bodyweight){
-          html += '<div class="sets-row" style="grid-template-columns:auto 1fr"><span>Round ' + r + '</span>' +
-            '<input type="number" inputmode="numeric" placeholder="' + rPh + '" data-ski="' + m.key + '" data-round="' + r + '" data-field="reps"></div>';
-        } else {
-          html += '<div class="sets-row"><span>Round ' + r + '</span>' +
-            '<input type="number" step="0.5" inputmode="decimal" placeholder="' + wPh + '" data-ski="' + m.key + '" data-round="' + r + '" data-field="weight">' +
-            '<input type="number" inputmode="numeric" placeholder="' + rPh + '" data-ski="' + m.key + '" data-round="' + r + '" data-field="reps"></div>';
-        }
-      }
-      html += '</div>';
-    });
-    document.getElementById("skiCxRoundInputs").innerHTML = html;
+      return "<tr><td>" + (i+1) + ". " + name + "</td><td>× " + reps + "</td></tr>";
+    }).join("");
+    document.getElementById("skiCxRoundInputs").innerHTML = '<div class="slot-block"><table><tbody>' + rows + '</tbody></table></div>';
   }
   function renderSkiWallSit(sets, secs){
     var html = "";
     for(var i=1;i<=sets;i++){
-      html += '<div class="sets-row" style="grid-template-columns:auto 1fr"><span>Wall sit ' + i + '</span><input type="number" inputmode="numeric" placeholder="' + secs + ' s target" data-wall="' + i + '"></div>';
+      html += '<div class="sets-row" style="grid-template-columns:auto 1fr"><span>Wall sit (s held)</span><input type="number" inputmode="numeric" placeholder="' + secs + ' s target" data-wall="' + i + '"></div>';
     }
     document.getElementById("skiWallSitInputs").innerHTML = html;
   }
@@ -1039,7 +1021,9 @@
     document.getElementById("skiCxRounds").value = String(st.targets.rounds);
     document.getElementById("skiCxRest").value = st.targets.rest;
     renderSkiCxInputs();
-    renderSkiWallSit(st.targets.wallSets, st.targets.wallSecs);
+    renderSkiWallSit(1, st.targets.wallSecs);
+    var lastCx = skiLastComplex();
+    document.getElementById("skiCxWeight").value = lastCx && isNum(lastCx.barWeight) ? lastCx.barWeight : 20;
     renderSkiStretchList(st.week);
     setSkiMode(st.plan === "stretch" ? "stretch" : "complex");
   }
@@ -1053,18 +1037,7 @@
   function skiPain(id){ var v = numOrNull(id, true); return isNum(v) ? Math.max(0, Math.min(10, v)) : null; }
 
   document.getElementById("saveSkiCxBtn").addEventListener("click", function(){
-    var box = document.getElementById("skiCxRoundInputs");
     var n = parseInt(document.getElementById("skiCxRounds").value, 10);
-    var rounds = {};
-    SKI_CX.forEach(function(m){
-      rounds[m.key] = [];
-      for(var r=1;r<=n;r++){
-        rounds[m.key].push({
-          weight: m.bodyweight ? null : skiVal(box.querySelector('[data-ski="'+m.key+'"][data-round="'+r+'"][data-field="weight"]')),
-          reps: skiVal(box.querySelector('[data-ski="'+m.key+'"][data-round="'+r+'"][data-field="reps"]'))
-        });
-      }
-    });
     var wall = [];
     document.querySelectorAll("#skiWallSitInputs [data-wall]").forEach(function(el){ wall.push(skiVal(el)); });
     var date = document.getElementById("skiCxDate").value || todayISO();
@@ -1073,7 +1046,7 @@
       id: "k_" + Date.now(), type: "skiComplex", date: date, week: wk ? wk.n : null,
       roundsCompleted: n, rest: numOrNull("skiCxRest"), duration: numOrNull("skiCxTime"),
       lungeSwap: document.getElementById("skiLungeSwap").checked,
-      rounds: rounds, wallSit: wall,
+      barWeight: numOrNull("skiCxWeight"), wallSit: wall,
       sidePlankL: numOrNull("skiPlankL", true), sidePlankR: numOrNull("skiPlankR", true),
       bandWalk: document.getElementById("skiBandWalk").checked,
       stepUps: document.getElementById("skiStepUps").checked,
@@ -1112,7 +1085,9 @@
   });
 
   function skiCxDetail(k){
-    var p = [k.roundsCompleted + (k.roundsCompleted === 1 ? " round" : " rounds")];
+    var p = [];
+    if(isNum(k.barWeight)) p.push(k.barWeight + "kg bar");
+    p.push(k.roundsCompleted + (k.roundsCompleted === 1 ? " round" : " rounds"));
     if(isNum(k.rest)) p.push(k.rest + " min rest");
     if(isNum(k.duration)) p.push(k.duration + " min");
     var ws = (k.wallSit || []).filter(isNum);
@@ -1150,12 +1125,6 @@
     list.forEach(function(k){
       if(k.type === "skiComplex"){
         out.push(k.date + " — Ski Complex: " + skiCxDetail(k));
-        SKI_CX.forEach(function(m){
-          var sets = (k.rounds && k.rounds[m.key]) || [];
-          if(!sets.some(function(s){ return isNum(s.weight) || isNum(s.reps); })) return;
-          var nm = m.key === "lunge" && k.lungeSwap ? "Barbell Glute Bridge" : m.name;
-          out.push("  " + nm + ": " + sets.map(function(s){ return (m.bodyweight ? "" : (isNum(s.weight) ? s.weight + "kg" : "–") + "×") + (isNum(s.reps) ? s.reps : "–"); }).join(", "));
-        });
         var blk = [];
         if(isNum(k.sidePlankL) || isNum(k.sidePlankR)) blk.push("side plank L " + (isNum(k.sidePlankL) ? k.sidePlankL + "s" : "–") + " / R " + (isNum(k.sidePlankR) ? k.sidePlankR + "s" : "–"));
         blk.push("band walk " + (k.bandWalk ? "done" : "not done"));
