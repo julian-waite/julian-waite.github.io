@@ -285,10 +285,10 @@
 
     <div class="card" id="skiComplexPanel">
       <h2>Log a Ski Complex</h2>
-      <p class="muted" style="margin-top:0"><b>One round — 10 step-ups (5 each leg) after every move.</b> 20kg bar.</p>
-      <div class="slot-note" style="margin:0 0 8px">Knee rule: If knee goes above 2/10 on lunges or step-ups, swap lunges to Barbell Glute Bridge ×12 and cut step-ups to 5 (alternating legs) for that session.</div>
+      <p class="muted" style="margin-top:0"><b>One round — 10 step-ups (5 each leg) after every move. Step down slowly, under control.</b> 20kg bar.</p>
+      <div class="slot-note" style="margin:0 0 8px">Knee rule: If knee goes above 2/10 on step-ups, cut step-ups to 5 (alternating legs) for that session.</div>
       <div id="skiCxRoundInputs"></div>
-      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Knee rule used: glute bridge ×12 instead of lunges, step-ups cut to 5</label>
+      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiLungeSwap" style="width:auto"> Knee rule used: step-ups cut to 5</label>
 
       <div class="slot-block">
         <div class="ex-name">Ski Block — once, after the final round</div>
@@ -919,7 +919,6 @@
     {key:"row",   name:"Bent-over Row", reps:"8"},
     {key:"hp",    name:"High Pull", reps:"6"},
     {key:"cp",    name:"Clean and Press", reps:"6"},
-    {key:"lunge", name:"Reverse Lunge (bar on back)", reps:"6 each leg"},
     {key:"sp",    name:"Shoulder Press", reps:"6"},
     {key:"rdl",   name:"Romanian Deadlift", reps:"8"},
     {key:"push",  name:"Push-ups (bar down)", reps:"6–8", bodyweight:true}
@@ -1092,7 +1091,7 @@
     if(ws.length) p.push("wall sit " + ws.map(function(s){ return s + "s"; }).join("/"));
     if(isNum(k.shoulderPain)) p.push("shoulder " + k.shoulderPain + "/10");
     if(isNum(k.kneePain)) p.push("knee " + k.kneePain + "/10");
-    if(k.lungeSwap) p.push("knee rule: glute bridge, 5 step-ups");
+    if(k.lungeSwap) p.push("knee rule: 5 step-ups");
     if(k.notes) p.push(k.notes);
     return p.join(" · ");
   }
