@@ -320,7 +320,6 @@
         <div><label>Shoulder pain (0–10)</label><input type="number" min="0" max="10" inputmode="numeric" id="skiCxShoulder" placeholder="0–10"></div>
         <div><label>Knee pain (0–10)</label><input type="number" min="0" max="10" inputmode="numeric" id="skiCxKnee" placeholder="0–10"></div>
       </div>
-      <label style="display:flex; gap:8px; align-items:center; font-weight:400"><input type="checkbox" id="skiStepUps" style="width:auto"> Did step-ups between exercises</label>
       <label>Notes</label>
       <textarea id="skiCxNotes" placeholder="Clean reps? Knee, shoulder, anything to adjust..."></textarea>
       <div class="footer-actions">
@@ -1049,7 +1048,6 @@
       barWeight: numOrNull("skiCxWeight"), wallSit: wall,
       sidePlankL: numOrNull("skiPlankL", true), sidePlankR: numOrNull("skiPlankR", true),
       bandWalk: document.getElementById("skiBandWalk").checked,
-      stepUps: document.getElementById("skiStepUps").checked,
       shoulderPain: skiPain("skiCxShoulder"), kneePain: skiPain("skiCxKnee"),
       notes: document.getElementById("skiCxNotes").value
     };
@@ -1058,7 +1056,7 @@
     saveData();
     showToast("Ski Complex saved");
     ["skiCxTime","skiCxShoulder","skiCxKnee","skiCxNotes","skiPlankL","skiPlankR"].forEach(function(id){ document.getElementById(id).value = ""; });
-    ["skiBandWalk","skiStepUps","skiLungeSwap"].forEach(function(id){ document.getElementById(id).checked = false; });
+    ["skiBandWalk","skiLungeSwap"].forEach(function(id){ document.getElementById(id).checked = false; });
     renderSki();
   });
 
@@ -1128,7 +1126,6 @@
         var blk = [];
         if(isNum(k.sidePlankL) || isNum(k.sidePlankR)) blk.push("side plank L " + (isNum(k.sidePlankL) ? k.sidePlankL + "s" : "–") + " / R " + (isNum(k.sidePlankR) ? k.sidePlankR + "s" : "–"));
         blk.push("band walk " + (k.bandWalk ? "done" : "not done"));
-        blk.push("step-ups " + (k.stepUps ? "yes" : "no"));
         out.push("  Ski block / extras: " + blk.join(", "));
       } else {
         out.push(k.date + " — Stretch & Balance: " + skiStDetail(k));
